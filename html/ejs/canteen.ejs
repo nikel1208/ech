@@ -1,0 +1,150 @@
+    <!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMK Jakarta Pusat 1 | Marketplace</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            @apply bg-gray-900 text-gray-100;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div id="app-container" data-aos="fade-up">
+        
+        <!-- Navbar -->
+        <header class="bg-gray-800 shadow-md p-4" data-aos="fade-down">
+            <div class="container mx-auto flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                <a href="/" class="text-2xl font-bold text-white">Kantin <span class="text-purple-400">Sekolah</span></a>
+                
+                <!-- Search Bar (Optional, can be implemented later) -->
+                <div class="relative w-full md:w-1/2" data-aos="fade-left">
+                    <input type="text" placeholder="Cari produk..." class="w-full pl-10 pr-4 py-2 rounded-full bg-gray-700 text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <svg class="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                
+                <!-- Navigasi -->
+                <nav class="flex items-center space-x-4" data-aos="fade-right">
+                    <span class="text-gray-300">Saldo: Rp <%= parseFloat(balance).toLocaleString('id-ID') %></span>
+                    
+                        <a href="/bankmini" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-1 px-3 rounded-full transition-colors text-sm">Bank Mini</a>
+                    <a href="/cart" class="text-gray-300 hover:text-white relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 100 4 2 2 0 000-4z" />
+                        </svg>
+                        <% if (cart && cart.length > 0) { %>
+                            <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center"><%= cart.length %></span>
+                        <% } %>
+                    </a>
+                    <% if (user && user.role === 'admin') { %>
+                        
+                        <a href="/admin/canteen" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full transition-colors">Tambah Produk</a>
+                    <% } %>
+                    <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-full transition-colors">Logout</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Bagian Konten Utama -->
+        <main class="container mx-auto p-4 md:p-8" data-aos="fade-up">
+            <!-- Info Banner -->
+            <section class="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-6 text-white mb-8" data-aos="zoom-in">
+                <h1 class="text-3xl md:text-4xl font-extrabold mb-2">Selamat Datang di SMK Jakarta Pusat 1!</h1>
+                <p class="text-lg md:text-xl font-medium">Temukan beragam makanan, minuman, dan cemilan favorit Anda.</p>
+            </section>
+            
+            <!-- Grid Produk -->
+            <section class="mb-8" data-aos="fade-up">
+                <% if (marketsWithProducts && marketsWithProducts.length > 0) { %>
+                    <% marketsWithProducts.forEach(market => { %>
+                        <h2 class="text-2xl font-bold mb-4 mt-8">Produk Pilihan dari <%= market.market_name %></h2>
+                        <div id="products-container-<%= market.seller_id %>" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <% market.products.forEach(product => { %>
+                                <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                                    <img src="<%= product.image_url %>" alt="<%= product.name %>" class="w-full h-40 object-cover">
+                                    <div class="p-4">
+                                        <h3 class="font-bold text-lg mb-1"><%= product.name %></h3>
+                                        <% if (product.seller_name) { %>
+                                            <p class="text-gray-500 text-xs mb-1">Dari: <%= product.seller_name %></p>
+                                            <a href="/market/<%= product.seller_id %>" class="text-blue-400 hover:underline text-xs mb-2 block">Kunjungi Market</a>
+                                        <% } %>
+                                        <p class="text-gray-400 text-sm">Stok: <span id="stock-<%= product.product_id %>"><%= product.stock %></span></p>
+                                        <div class="flex items-center justify-between mt-2">
+                                            <span class="text-xl font-bold text-green-400">Rp <%= product.price.toLocaleString('id-ID') %></span>
+                                            <button onclick="addToCart(<%= product.product_id %>)" class="bg-green-600 text-white rounded-full px-4 py-1 text-sm hover:bg-green-700 transition-colors <%= product.stock === 0 ? 'opacity-50 cursor-not-allowed' : '' %>" <%= product.stock === 0 ? 'disabled' : '' %>>
+                                                Tambah ke Keranjang
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p class="text-center col-span-full text-gray-400">Tidak ada produk saat ini.</p>
+                <% } %>
+            </section>
+            
+            <!-- Berita & Info Terbaru (Keep this section as it uses 'news' data from server.js) -->
+            <section data-aos="fade-up">
+                <h2 class="text-2xl font-bold mb-4">Berita & Info Terbaru</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <% if (news && news.length > 0) {
+                        news.forEach(article => { %>
+                            <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                                <a href="/beritaproduk" class="cursor-pointer">
+                                    <img src="<%= article.image_url || 'https://placehold.co/600x400/2d3748/e2e8f0?text=Berita' %>" alt="<%= article.title %>" class="w-full h-40 object-cover">
+                                    <div class="p-4">
+                                        <h3 class="font-bold text-lg mb-1 truncate" style="color: <%= article.title_color || 'inherit' %>;"><%= article.title %></h3>
+                                        <p class="text-gray-400 text-sm"><%= article.content.substring(0, 75) %>...</p>
+                                    </div>
+                                </a>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <p class="text-center col-span-full text-gray-400">Tidak ada berita saat ini.</p>
+                    <% } %>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        async function addToCart(productId) {
+            try {
+                const response = await fetch(`/api/cart/add`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ productId: productId, quantity: 1 }),
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    Swal.fire('Berhasil!', 'Produk berhasil ditambahkan ke keranjang!', 'success');
+                } else {
+                    Swal.fire('Gagal!', 'Gagal menambahkan produk ke keranjang: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire('Error!', 'Terjadi kesalahan saat menambahkan produk ke keranjang.', 'error');
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            once: false
+        });
+    </script>
+</body>
+</html>

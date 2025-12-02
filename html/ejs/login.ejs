@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk atau Buat Akun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a1a2e;
+            font-family: 'Inter', sans-serif;
+        }
+        .slide-image {
+            transition: opacity 1s ease-in-out;
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+        .slide-image.active {
+            opacity: 1;
+        }
+        .dot {
+            transition: width 0.3s ease-in-out, background-color 0.3s ease-in-out;
+        }
+        .dot.active {
+            width: 32px;
+            background-color: white;
+        }
+    </style>
+</head>
+<body class="font-sans">
+
+    <div class="min-h-screen flex items-center justify-center p-4 lg:p-0">
+        <div class="bg-gray-800 rounded-2xl shadow-lg flex flex-col lg:flex-row w-full max-w-7xl overflow-hidden">
+            
+            <div class="relative hidden lg:block w-1/2" data-aos="fade-right" data-aos-duration="1000">
+                <div class="slide-image active" style="background-image: url('/gallery/sc1.jpg');"></div>
+                <div class="slide-image" style="background-image: url('/gallery/sc2.jpg');"></div>
+                <div class="slide-image" style="background-image: url('/gallery/sc3.jpg');"></div>
+                
+                <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-transparent to-transparent"></div>
+                
+                <div class="absolute top-8 left-8 z-10">
+                    <img src="/gallery/logo.png" alt="Logo" class="w-16 h-auto">
+                </div>
+
+                <div class="absolute top-8 right-8 z-10">
+                    <a href="/" class="flex items-center text-white text-sm font-semibold hover:text-gray-300 transition-colors">
+                        Back to website
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                </div>
+
+                <div class="absolute bottom-16 left-16 text-white z-10" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="500">
+                    <h1 class="text-4xl font-bold">Capturing Moments,</h1>
+                    <h2 class="text-4xl font-bold mt-2">Creating Memories</h2>
+                    <div class="flex space-x-2 mt-4" id="slide-dots">
+                        <span class="dot block w-8 h-1 bg-white rounded-full"></span>
+                        <span class="dot block w-2 h-1 bg-gray-400 rounded-full"></span>
+                        <span class="dot block w-2 h-1 bg-gray-400 rounded-full"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-1/2 p-8 sm:p-16 flex flex-col justify-center text-white" data-aos="fade-up" data-aos-duration="1000">
+                
+                <div id="login-form-container" class="form-container">
+                    <h2 class="text-4xl font-bold mb-2">Login to SMK JAKARTA PUSAT 1</h2>
+                    <p class="text-gray-400 text-sm mb-6">
+                        Don't have an account? <a href="#" id="show-create-link" class="text-purple-400 hover:text-purple-300 font-semibold transition-colors">Create Account</a>
+                    </p>
+
+                    <form id="login-form" class="space-y-4">
+                        <div data-aos="fade-up" data-aos-duration="500" data-aos-delay="100">
+                            <input type="email" id="login-email" name="email" placeholder="Email" class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors" required>
+                        </div>
+                        <div class="relative" data-aos="fade-up" data-aos-duration="500" data-aos-delay="200">
+                            <input type="password" id="login-password" name="password" placeholder="Password" class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 pr-10 transition-colors" required>
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </span>
+                        </div>
+                        
+                        <button type="submit" class="w-full mt-6 p-3 rounded-xl bg-purple-600 text-white font-bold hover:bg-purple-700 transition-colors" data-aos="fade-up" data-aos-duration="500" data-aos-delay="300">
+                            Login
+                        </button>
+                    </form>
+                </div>
+
+                <div id="create-account-form-container" class="form-container hidden">
+                    <h2 class="text-4xl font-bold mb-2">Create an Account</h2>
+                    <p class="text-gray-400 text-sm mb-6">
+                        Already have an account? <a href="#" id="show-login-link" class="text-purple-400 hover:text-purple-300 font-semibold transition-colors">Login</a>
+                    </p>
+
+                    <form id="create-account-form" class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
+                            <div class="w-full sm:w-1/2" data-aos="fade-up" data-aos-duration="500" data-aos-delay="100">
+                                <input type="text" id="first-name" name="first-name" placeholder="First Name" class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors" required>
+                            </div>
+                            <div class="w-full sm:w-1/2" data-aos="fade-up" data-aos-duration="500" data-aos-delay="200">
+                                <input type="text" id="last-name" name="last-name" placeholder="Last Name" class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors" required>
+                            </div>
+                        </div>
+                        <div data-aos="fade-up" data-aos-duration="500" data-aos-delay="300">
+                            <input type="email" id="email" name="email" placeholder="Email" class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors" required>
+                        </div>
+                        <div class="relative" data-aos="fade-up" data-aos-duration="500" data-aos-delay="400">
+                            <input type="password" id="password" name="password" placeholder="Enter your password" class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 pr-10 transition-colors" required>
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </span>
+                        </div>
+
+                        <div class="flex items-center mt-4 space-x-2" data-aos="fade-up" data-aos-duration="500" data-aos-delay="500">
+                            <input type="checkbox" id="terms" name="terms" class="form-checkbox text-purple-600 bg-gray-700 border-gray-600 rounded-lg focus:ring-purple-500" required>
+                            <label for="terms" class="text-sm text-gray-400">I agree to the <a href="#" class="text-purple-400 hover:text-purple-300 font-semibold transition-colors">Terms & Conditions</a></label>
+                        </div>
+
+                        <button type="submit" class="w-full mt-6 p-3 rounded-xl bg-purple-600 text-white font-bold hover:bg-purple-700 transition-colors" data-aos="fade-up" data-aos-duration="500" data-aos-delay="600">
+                            Create Account
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="text-center text-gray-500 text-sm my-6">Or register with</div>
+
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                    <button class="flex items-center justify-center w-full p-3 rounded-xl border border-gray-600 text-white hover:bg-gray-700 transition-colors" data-aos="fade-up" data-aos-duration="500" data-aos-delay="700">
+                        <img src="https://img.icons8.com/color/48/google-logo.png" alt="Google Logo" class="w-5 h-5 mr-2">
+                        Google
+                    </button>
+                    <button class="flex items-center justify-center w-full p-3 rounded-xl border border-gray-600 text-white hover:bg-gray-700 transition-colors" data-aos="fade-up" data-aos-duration="500" data-aos-delay="800">
+                        <img src="https://img.icons8.com/ios-filled/50/ffffff/mac-os.png" alt="Apple Logo" class="w-5 h-5 mr-2">
+                        Apple
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            once: false,
+        });
+
+        const showLoginLink = document.getElementById('show-login-link');
+        const showCreateLink = document.getElementById('show-create-link');
+        const createAccountFormContainer = document.getElementById('create-account-form-container');
+        const loginFormContainer = document.getElementById('login-form-container');
+        
+        const loginForm = document.getElementById('login-form');
+        const createAccountForm = document.getElementById('create-account-form');
+        const loginEmailInput = document.getElementById('login-email');
+        const loginPasswordInput = document.getElementById('login-password');
+        const createFirstNameInput = document.getElementById('first-name');
+        const createLastNameInput = document.getElementById('last-name');
+        const createEmailInput = document.getElementById('email');
+        const createPasswordInput = document.getElementById('password');
+
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            createAccountFormContainer.classList.add('hidden');
+            loginFormContainer.classList.remove('hidden');
+        });
+
+        showCreateLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginFormContainer.classList.add('hidden');
+            createAccountFormContainer.classList.remove('hidden');
+        });
+
+        // Event listener untuk formulir login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = loginEmailInput.value;
+            const password = loginPasswordInput.value;
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Login berhasil!',
+                        text: 'Mengalihkan...',
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        if (result.redirectUrl) {
+                            window.location.href = result.redirectUrl;
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'Terjadi kesalahan saat login.'
+                });
+            }
+        });
+
+        // Event listener untuk formulir pendaftaran
+        createAccountForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const firstName = createFirstNameInput.value;
+            const lastName = createLastNameInput.value;
+            const email = createEmailInput.value;
+            const password = createPasswordInput.value;
+            const fullName = `${firstName} ${lastName}`;
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ full_name: fullName, email, password })
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Pendaftaran berhasil!',
+                        text: result.message
+                    }).then(() => {
+                        // Switch to the login form after successful registration
+                        loginFormContainer.classList.remove('hidden');
+                        createAccountFormContainer.classList.add('hidden');
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'Terjadi kesalahan saat pendaftaran.'
+                });
+            }
+        });
+
+        // Logika untuk slideshow
+        const slides = document.querySelectorAll('.slide-image');
+        const dots = document.querySelectorAll('.dot');
+        const slogans = [
+            { h1: "Capturing Moments,", h2: "Creating Memories" },
+            { h1: "Explore New Horizons,", h2: "Live Your Adventures" },
+            { h1: "Your Story, Your Canvas,", h2: "Picture Perfect" }
+        ];
+        const h1Element = document.querySelector('.absolute.bottom-16.left-16 h1');
+        const h2Element = document.querySelector('.absolute.bottom-16.left-16 h2');
+
+        let currentSlide = 0;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                dots[i].classList.remove('active');
+            });
+            slides[index].classList.add('active');
+            dots[index].classList.add('active');
+            h1Element.textContent = slogans[index].h1;
+            h2Element.textContent = slogans[index].h2;
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        setInterval(nextSlide, 5000);
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>

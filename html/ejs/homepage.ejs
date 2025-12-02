@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halaman Utama | Sekolah</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            @apply bg-gray-900 text-gray-100;
+        }
+
+        /* Styling for the custom modal */
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        /* Custom hero section styling */
+        .hero {
+            background-image: url('https://placehold.co/1920x1080/1a202c/e2e8f0?text=Sekolah+Kami');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+        }
+        .testimoni-bg {
+            background-image: url('https://placehold.co/1920x600/1a202c/e2e8f0?text=Testimoni+Latar');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .testimoni-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div id="app-container" class="transition-transform duration-500 ease-in-out transform" data-aos="fade-up">
+        
+        <!-- Navbar -->
+        <header class="bg-gray-800 shadow-md p-4" data-aos="fade-down">
+            <div class="container mx-auto flex justify-between items-center">
+                <a href="/" class="text-2xl font-bold text-white">SMK <span class="text-purple-400">JAKARTA PUSAT 1</span></a>
+                <!--navbar utama open-->
+                <nav class="flex-grow flex justify-center md:justify-start ml-6" data-aos="fade-right">
+                    <ul class="flex space-x-6 md:space-x-8 text-sm md:text-base">
+                        <li><a href="/" class="nav-link text-gray-300 hover:text-white transition-colors" data-page="home">Beranda</a></li>
+                        <li><a href="/bankmini" class="nav-link text-gray-300 hover:text-white transition-colors" data-page="bank-mini">Bank Mini</a></li>
+                        <li><a href="/canteen" class="nav-link text-gray-300 hover:text-white transition-colors" data-page="canteen">Kantin</a></li>
+                        <li><a href="beritaproduk" class="nav-link text-gray-300 hover:text-white transition-colors" data-page="bank-mini">Berita Produks</a></li>
+                        <li><a href="/prestasi" class="nav-link text-gray-300 hover:text-white transition-colors" data-page="achievements">Prestasi</a></li>
+                    </ul>
+                </nav>
+                <!--navbar utama close-->
+                <nav class="flex items-center space-x-4" data-aos="fade-left">
+                    <% if (user) { %>
+                        <span class="text-gray-300">Halo, <%= user.name %></span>
+                        <a href="/profile " class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-3 rounded-full transition-colors text-sm">Profile</a>
+                        <a href="/bankmini" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-1 px-3 rounded-full transition-colors text-sm">Bank Mini</a>
+                        <a href="/cart" class="text-gray-300 hover:text-white relative">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 100 4 2 2 0 000-4z" />
+                            </svg>
+                            <% if (cart && cart.length > 0) { %>
+                                <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center"><%= cart.length %></span>
+                            <% } %>
+                        </a>
+                        <% if (user.role === 'admin') { %>
+                            <a href="/admin/dashboard" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-full transition-colors">Dashboard Admin</a>
+                        <% } %>
+                        <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-full transition-colors">Logout</a>
+                    <% } else { %>
+                        <a href="/login" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full transition-colors">Login</a>
+                    <% } %>
+                </nav>
+
+                
+            </div>
+        </header>
+
+        <!-- Bagian Hero Section -->
+        <section class="hero py-24 text-center text-white" data-aos="fade-up">
+            <div class="container mx-auto relative z-10">
+                <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-4" data-aos="fade-right">Membangun Masa Depan Gemilang</h1>
+                <p class="text-lg md:text-xl font-light max-w-2xl mx-auto mb-8" data-aos="fade-left">
+                    Sekolah terdepan yang mempersiapkan generasi muda untuk meraih impian dan menghadapi tantangan dunia.
+                </p>
+                <button class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105" data-aos="zoom-in">
+                    Jelajahi Sekarang
+                </button>
+            </div>
+        </section>
+
+        <!-- Bagian Visi dan Misi -->
+        <section class="container mx-auto p-4 md:p-8 mb-12" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6" data-aos="fade-right">Visi dan Misi Kami</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-8">
+                    <h3 class="text-2xl font-bold mb-4 text-purple-400">Visi</h3>
+                    <p class="text-gray-300">Menjadi pusat pendidikan unggulan yang mencetak generasi berkarakter, inovatif, dan berwawasan global.</p>
+                </div>
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-8">
+                    <h3 class="text-2xl font-bold mb-4 text-purple-400">Misi</h3>
+                    <ul class="list-disc list-inside text-gray-300 space-y-2">
+                        <li>Menyelenggarakan proses belajar-mengajar yang kreatif dan interaktif.</li>
+                        <li>Mengembangkan potensi akademik dan non-akademik siswa secara seimbang.</li>
+                        <li>Membentuk karakter siswa yang berakhlak mulia dan berjiwa kepemimpinan.</li>
+                        <li>Menerapkan teknologi terkini dalam sistem pembelajaran.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Tentang Sekolah -->
+        <section class="container mx-auto p-4 md:p-8 mb-12" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6" data-aos="fade-right">Tentang Sekolah Kami</h2>
+            <div class="bg-gray-800 rounded-2xl shadow-lg p-8 flex flex-col lg:flex-row items-center gap-8" data-aos="zoom-in">
+                <img src="https://placehold.co/600x400/374151/e5e7eb?text=Sekolah" alt="Sekolah" class="rounded-xl w-full lg:w-1/2 object-cover" data-aos="fade-right">
+                <div data-aos="fade-left">
+                    <p class="text-gray-300 mb-4">Sekolah kami adalah lembaga pendidikan terkemuka yang berdedikasi untuk membentuk generasi unggul, berkarakter, dan siap menghadapi tantangan global. Kami menyediakan lingkungan belajar yang inovatif, didukung oleh fasilitas modern dan pengajar profesional.</p>
+                    <p class="text-gray-300">Visi kami adalah menjadi pusat keunggulan dalam pendidikan, menciptakan lulusan yang tidak hanya cerdas secara akademis, tetapi juga memiliki integritas tinggi dan kepedulian sosial.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Video Profil -->
+        <section class="container mx-auto p-4 md:p-8 mb-12" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6" data-aos="fade-right">Video Profil Sekolah</h2>
+            <div class="bg-gray-800 rounded-2xl shadow-lg p-8 flex justify-center" data-aos="zoom-in">
+                <iframe class="w-full h-96 rounded-xl" src="https://www.youtube.com/embed/4OJC2kJ2Ez8" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </section>
+        
+        <!-- Bagian Statistik -->
+        <section class="container mx-auto p-4 md:p-8 mb-12" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6" data-aos="fade-right">Sekolah dalam Angka</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <div class="text-5xl font-extrabold text-purple-400">2500+</div>
+                    <p class="text-gray-300 mt-2">Siswa Aktif</p>
+                </div>
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <div class="text-5xl font-extrabold text-teal-400">100+</div>
+                    <p class="text-gray-300 mt-2">Guru Berpengalaman</p>
+                </div>
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <div class="text-5xl font-extrabold text-yellow-400">50+</div>
+                    <p class="text-gray-300 mt-2">Ekstrakurikuler</p>
+                </div>
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <div class="text-5xl font-extrabold text-pink-400">15+</div>
+                    <p class="text-gray-300 mt-2">Prestasi Nasional</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Testimoni -->
+        <section class="testimoni-bg py-24 text-center text-white mb-12" data-aos="fade-up">
+            <div class="container mx-auto relative z-10">
+                <h2 class="text-3xl font-bold mb-8" data-aos="fade-right">Apa Kata Mereka?</h2>
+                <div class="max-w-3xl mx-auto bg-gray-900 bg-opacity-70 p-8 rounded-2xl shadow-xl" data-aos="zoom-in">
+                    <p class="text-lg italic mb-6">"Sekolah ini bukan hanya tempat belajar, tapi juga rumah kedua bagi saya. Lingkungan yang suportif dan guru-guru yang berdedikasi membantu saya menemukan passion dan meraih cita-cita."</p>
+                    <p class="font-bold text-purple-400">- Budi Santoso, Alumni 2020</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Bagian Kepala Sekolah -->
+        <section class="container mx-auto p-4 md:p-8 mb-12" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6" data-aos="fade-right">Kepala Sekolah</h2>
+            <div class="bg-gray-800 rounded-2xl shadow-lg p-8 flex flex-col lg:flex-row items-center gap-8" data-aos="zoom-in">
+                <div data-aos="fade-right">
+                    <h3 class="font-bold text-2xl mb-2">Agus Ramdhan Lukmana S.Pd</h3>
+                    <p class="text-gray-300 mb-4">Beliau adalah seorang pendidik berpengalaman dengan dedikasi tinggi terhadap kemajuan pendidikan. Dengan latar belakang yang kuat dalam manajemen sekolah dan inovasi kurikulum, beliau telah memimpin sekolah ini menuju berbagai pencapaian gemilang.</p>
+                    <p class="text-gray-300">Visi beliau adalah menciptakan lingkungan belajar yang inspiratif dan inklusif, di mana setiap siswa dapat menemukan potensi uniknya dan berkembang menjadi pribadi yang berintegritas dan berdaya saing global.</p>
+                </div>
+                <img src="https://placehold.co/400x400/525252/e2e8f0?text=Kepala+Sekolah" alt="Foto Kepala Sekolah" class="rounded-full w-48 h-48 object-cover mx-auto lg:mx-0">
+            </div>
+        </section>
+
+        <!-- Bagian Jurusan -->
+        <section class="container mx-auto p-4 md:p-8 mb-12" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6" data-aos="fade-right">Jurusan dan Program Studi</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Jurusan 1 -->
+                <div class="bg-gray-800 rounded-xl shadow-lg p-6 text-center transition-transform transform hover:scale-105">
+                    <svg class="w-12 h-12 text-teal-400 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+                    <h3 class="font-bold text-xl">Manajemen perkantoran</h3>
+                    <p class="text-gray-400 text-sm mt-2">Mempelajari fisika, kimia, biologi, dan matematika untuk memahami fenomena alam.</p>
+                </div>
+                <!-- Jurusan 2 -->
+                <div class="bg-gray-800 rounded-xl shadow-lg p-6 text-center transition-transform transform hover:scale-105">
+                    <svg class="w-12 h-12 text-indigo-400 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5zM20 12c0 4.41-3.59 8-8 8s-8-3.59-8-8 3.59-8 8-8 8 3.59 8 8z"/></svg>
+                    <h3 class="font-bold text-xl">Rekayasa perangkat lunak</h3>
+                    <p class="text-gray-400 text-sm mt-2">Fokus pada sejarah, geografi, ekonomi, dan sosiologi untuk menganalisis masyarakat.</p>
+                </div>
+                <!-- Jurusan 3 -->
+                <div class="bg-gray-800 rounded-xl shadow-lg p-6 text-center transition-transform transform hover:scale-105">
+                    <svg class="w-12 h-12 text-orange-400 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15H9v-2h2v2zm-2.5-4h-2V7.5h4v1H8.5V12zm4-4.5H15v1h-2.5v4h2v-1H15v-4.5z"/></svg>
+                    <h3 class="font-bold text-xl">Bisnis Retail</h3>
+                    <p class="text-gray-400 text-sm mt-2">Mendalami berbagai bahasa dan karya sastra dari berbagai budaya.</p>
+                </div>
+                 <!-- Jurusan 4 -->
+                 <div class="bg-gray-800 rounded-xl shadow-lg p-6 text-center transition-transform transform hover:scale-105">
+                    <svg class="w-12 h-12 text-purple-400 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM9 16c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm4-4c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm4-4c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+                    <h3 class="font-bold text-xl">Akutansi</h3>
+                    <p class="text-gray-400 text-sm mt-2">Membekali siswa dengan keahlian di bidang desain grafis, animasi, dan pemrograman.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Bagian Selamat Datang -->
+        <section class="container mx-auto p-4 md:p-8 mb-12" data-aos="fade-up">
+            <h2 class="text-3xl font-extrabold mb-8 text-center" data-aos="fade-right">Selamat Datang di Portal Sekolah</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Kotak Bank Mini -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-6 flex items-center gap-4 transition-transform transform hover:scale-105 hover:bg-gray-700 cursor-pointer">
+                    <svg class="w-16 h-16 text-yellow-400" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 17.5c-2.48 0-4.5-2.02-4.5-4.5S9.52 8.5 12 8.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5zM12 10.5c-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5 2.5-1.12 2.5-2.5-1.12-2.5-2.5-2.5zM22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 12H4V6h16v12z"/></svg>
+                    <div>
+                        <h3 class="font-bold text-xl">Bank Mini</h3>
+                        <p class="text-gray-400 text-sm">Kelola tabungan dan transaksi keuangan Anda dengan mudah.</p>
+                    </div>
+                </div>
+                <!-- Kotak Kantin -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-6 flex items-center gap-4 transition-transform transform hover:scale-105 hover:bg-gray-700 cursor-pointer">
+                    <svg class="w-16 h-16 text-green-400" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                    <div>
+                        <h3 class="font-bold text-xl">Kantin</h3>
+                        <p class="text-gray-400 text-sm">Lihat menu, pesan makanan, dan bayar secara non-tunai.</p>
+                    </div>
+                </div>
+                <!-- Kotak Berita Produk -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-6 flex items-center gap-4 transition-transform transform hover:scale-105 hover:bg-gray-700 cursor-pointer">
+                    <svg class="w-16 h-16 text-blue-400" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18zM18 14H6V6h12v8z"/></svg>
+                    <div>
+                        <h3 class="font-bold text-xl">Berita Produk</h3>
+                        <p class="text-gray-400 text-sm">Dapatkan info terbaru mengenai produk dan penawaran khusus.</p>
+                    </div>
+                </div>
+                <!-- Kotak Prestasi -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg p-6 flex items-center gap-4 transition-transform transform hover:scale-105 hover:bg-gray-700 cursor-pointer">
+                    <svg class="w-16 h-16 text-pink-400" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2c-3.87 0-7 3.13-7 7 0 3.73 3 6.83 7 11.53 4-4.7 7-7.8 7-11.53 0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.24-1.39 4.35-4.5 7.15-1.11-1.05-2.28-2.31-3.5-3.66L12 11.33l-1.5-1.5z"/></svg>
+                    <div>
+                        <h3 class="font-bold text-xl">Prestasi</h3>
+                        <p class="text-gray-400 text-sm">Jelajahi galeri prestasi siswa dan sekolah kami.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Artikel Terbaru -->
+        <section class="container mx-auto p-4 md:p-8 mb-12" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6" data-aos="fade-right">Artikel Terbaru</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Artikel 1 -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/4a5568/e2e8f0?text=Karya+Siswa" alt="Karya Seni Siswa" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2">Karya Seni Siswa Memukau Juri</h3>
+                        <p class="text-gray-400 text-sm">Pameran seni tahunan sekolah sukses besar, menampilkan karya-karya luar biasa dari para siswa berbakat...</p>
+                    </div>
+                </div>
+                <!-- Artikel 2 -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/4a5568/e2e8f0?text=Turnamen+Olahraga" alt="Turnamen Olahraga" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2">Tim Basket Raih Juara Tingkat Kota</h3>
+                        <p class="text-gray-400 text-sm">Tim basket sekolah menunjukkan performa gemilang dan berhasil memenangkan turnamen antar-sekolah...</p>
+                    </div>
+                </div>
+                <!-- Artikel 3 -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/4a5568/e2e8f0?text=Inovasi+Sains" alt="Inovasi Sains" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2">Inovasi Robotika Siswa Menarik Perhatian</h3>
+                        <p class="text-gray-400 text-sm">Proyek robotika terbaru dari klub sains sekolah berhasil memecahkan rekor dan diakui secara nasional...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Galeri Sekolah -->
+        <section class="container mx-auto p-4 md:p-8" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6" data-aos="fade-right">Galeri Sekolah</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Gambar Galeri 1 -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/3d4852/e2e8f0?text=Laboratorium" alt="Laboratorium Sekolah" class="w-full h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <p class="text-sm text-gray-400">Suasana di Lab Sains</p>
+                    </div>
+                </div>
+                <!-- Gambar Galeri 2 -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/3d4852/e2e8f0?text=Ekskul" alt="Kegiatan Ekstrakurikuler" class="w-full h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <p class="text-sm text-gray-400">Kegiatan di Lapangan Olahraga</p>
+                    </div>
+                </div>
+                <!-- Gambar Galeri 3 -->
+                <div class="bg-gray-800 rounded-2xl shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/3d4852/e2e8f0?text=Acara+Siswa" alt="Acara Sekolah" class="w-full h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <p class="text-sm text-gray-400">Pentas Seni Tahunan Siswa</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Halaman Login Admin (Awalnya Tersembunyi) -->
+    <div id="admin-form-container" class="fixed inset-0 bg-gray-900 bg-opacity-95 z-50 flex items-center justify-center hidden">
+        <div class="bg-gray-800 rounded-2xl shadow-lg p-8 sm:p-12 w-full max-w-2xl text-white">
+            <div class="flex justify-end">
+                <button id="close-admin-form" class="text-gray-400 hover:text-gray-200 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <h2 class="text-3xl font-bold text-center mb-6">Login Admin</h2>
+            <form action="#" method="POST" class="space-y-4">
+                <div>
+                    <label for="admin-email" class="block text-sm font-medium text-gray-400">Email Admin</label>
+                    <input type="email" id="admin-email" name="admin-email" placeholder="contoh@email.com" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors mt-1" required>
+                </div>
+                <div>
+                    <label for="admin-password" class="block text-sm font-medium text-gray-400">Kata Sandi</label>
+                    <input type="password" id="admin-password" name="admin-password" placeholder="Minimal 8 karakter" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors mt-1" required>
+                </div>
+                
+                <button type="submit" class="w-full mt-6 p-3 rounded-xl bg-purple-600 text-white font-bold hover:bg-purple-700 transition-colors">
+                    Login
+                </button>
+            </form>
+            
+            <p class="text-center text-sm text-gray-400 mt-4">Silakan login untuk mengelola produk dan berita toko Anda.</p>
+        </div>
+    </div>
+
+    <!-- Halaman Admin (Awalnya Tersembunyi) -->
+    <div id="admin-dashboard-container" class="fixed inset-0 bg-gray-900 z-40 hidden">
+        <header class="bg-gray-800 shadow-md p-4 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-white">Dasbor Admin</h2>
+            <p id="user-id" class="text-sm text-gray-400"></p>
+            <button id="logout-button" class="bg-red-600 hover:bg-red-700 text-white font-bold py-1 px-3 rounded-full text-sm transition-colors">Logout</button>
+        </header>
+
+        <main class="container mx-auto p-4 md:p-8">
+            <h3 class="text-2xl font-bold mb-4">Tambah Produk Baru</h3>
+            <form id="add-product-form" class="bg-gray-800 rounded-xl p-6 space-y-4">
+                <div>
+                    <label for="product-name" class="block text-sm font-medium text-gray-400">Nama Produk</label>
+                    <input type="text" id="product-name" name="product-name" placeholder="Contoh: Es Teh Manis" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors mt-1" required>
+                </div>
+                <div>
+                    <label for="product-store" class="block text-sm font-medium text-gray-400">Nama Toko</label>
+                    <input type="text" id="product-store" name="product-store" placeholder="Contoh: Kantin Sehat" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors mt-1" required>
+                </div>
+                <div>
+                    <label for="product-price" class="block text-sm font-medium text-gray-400">Harga (Rp)</label>
+                    <input type="number" id="product-price" name="product-price" placeholder="Contoh: 5000" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors mt-1" required>
+                </div>
+                <button type="submit" class="w-full mt-6 p-3 rounded-xl bg-green-600 text-white font-bold hover:bg-green-700 transition-colors">
+                    Unggah Produk
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <!-- Custom Modal for Alerts -->
+    <div id="custom-modal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[100] hidden">
+        <div class="bg-gray-800 p-6 rounded-xl shadow-lg w-96 text-center">
+            <h4 id="modal-title" class="text-xl font-bold mb-2"></h4>
+            <p id="modal-message" class="text-gray-300 mb-4"></p>
+            <button id="modal-ok-button" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-full transition-colors">OK</button>
+        </div>
+    </div>
+    
+    <script src="./js/homepage.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            once: false
+        });
+    </script>
+</body>
+</html>

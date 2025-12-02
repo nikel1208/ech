@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Prestasi | Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            @apply bg-gray-900 text-gray-100;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 p-4 md:p-8">
+    <div class="container mx-auto bg-gray-800 p-6 md:p-10 rounded-2xl shadow-lg" data-aos="fade-up">
+        <h1 class="text-3xl md:text-4xl font-bold mb-8 text-center text-white" data-aos="fade-down">Manajemen Prestasi</h1>
+
+        <div class="mb-10" data-aos="fade-right">
+            <h2 class="text-2xl font-semibold mb-4 text-purple-400">Tambah Prestasi Baru</h2>
+            <form id="addAchievementForm" class="space-y-4">
+                <div>
+                    <label for="achievementName" class="block text-sm font-medium text-gray-300">Nama Prestasi</label>
+                    <input type="text" id="achievementName" name="achievement_name" class="mt-1 block w-full rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors p-3" required>
+                </div>
+                <div>
+                    <label for="achievementDescription" class="block text-sm font-medium text-gray-300">Deskripsi</label>
+                    <textarea id="achievementDescription" name="description" rows="4" class="mt-1 block w-full rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors p-3" required></textarea>
+                </div>
+                <div>
+                    <label for="achievementImageUrl" class="block text-sm font-medium text-gray-300">URL Gambar</label>
+                    <input type="text" id="achievementImageUrl" name="image_url" class="mt-1 block w-full rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-purple-500 transition-colors p-3">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-full transition-colors">Tambah Prestasi</button>
+            </form>
+        </div>
+
+        ---
+
+        <div data-aos="fade-left">
+            <h2 class="text-2xl font-semibold mb-4 text-purple-400">Daftar Prestasi</h2>
+            <div class="overflow-x-auto rounded-lg shadow-md">
+                <table class="min-w-full divide-y divide-gray-700">
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Nama</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Deskripsi</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Gambar</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-gray-800 divide-y divide-gray-700">
+                        <% achievements.forEach(item => { %>
+                            <tr id="achievement-<%= item.achievement_id %>">
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-300"><%= item.achievement_id %></td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm font-semibold text-gray-200"><%= item.achievement_name %></td>
+                                <td class="px-4 py-4 text-sm text-gray-300"><%= item.description %></td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <img src="<%= item.image_url || 'https://placehold.co/100x100' %>" alt="<%= item.achievement_name %>" class="h-10 w-10 object-cover rounded-full border border-gray-600">
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm font-medium">
+                                    <button onclick="deleteAchievement(<%= item.achievement_id %>)" class="text-red-400 hover:text-red-500 transition-colors">Hapus</button>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('addAchievementForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const achievement_name = document.getElementById('achievementName').value;
+            const description = document.getElementById('achievementDescription').value;
+            const image_url = document.getElementById('achievementImageUrl').value;
+
+            try {
+                const response = await fetch('/api/prestasi', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ achievement_name, description, image_url }),
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    Swal.fire('Berhasil!', 'Prestasi berhasil ditambahkan!', 'success');
+                    window.location.reload();
+                } else {
+                    Swal.fire('Gagal!', 'Gagal menambahkan prestasi: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire('Error!', 'Terjadi kesalahan saat menambahkan prestasi.', 'error');
+            }
+        });
+
+        async function deleteAchievement(achievementId) {
+            const result = await Swal.fire({
+                title: 'Apakah Anda yakin?',
+                text: "Anda tidak akan dapat mengembalikan ini!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, hapus!',
+                cancelButtonText: 'Batal'
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`/api/prestasi/${achievementId}`, {
+                        method: 'DELETE',
+                    });
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        Swal.fire('Dihapus!', 'Prestasi telah dihapus.', 'success');
+                        document.getElementById(`achievement-${achievementId}`).remove();
+                    } else {
+                        Swal.fire('Gagal!', 'Gagal menghapus prestasi: ' + data.message, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    Swal.fire('Error!', 'Terjadi kesalahan saat menghapus prestasi.', 'error');
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            once: false
+        });
+    </script>
+</body>
+</html>

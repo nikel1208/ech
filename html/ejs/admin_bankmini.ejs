@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Akun | Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            @apply bg-gray-900 text-gray-100;
+        }
+        /* Custom styling for consistency with homepage.ejs */
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+    <div class="container mx-auto p-4 md:p-8" data-aos="fade-up">
+        <div class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10" data-aos="fade-up">
+            <h1 class="text-3xl md:text-4xl font-bold mb-8 text-center text-white" data-aos="fade-down">Manajemen Akun Bank Mini</h1>
+
+            <div class="mb-8" data-aos="fade-right">
+                <h2 class="text-2xl font-semibold mb-4 text-purple-400">Daftar Akun Pengguna</h2>
+                <div class="overflow-x-auto rounded-lg shadow-md">
+                    <table class="min-w-full divide-y divide-gray-700">
+                        <thead class="bg-gray-700">
+                            <tr>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID Pengguna</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Nama Lengkap</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Saldo</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-gray-800 divide-y divide-gray-700">
+                            <% accounts.forEach(account => { %>
+                                <tr>
+                                    <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-300"><%= account.user_id %></td>
+                                    <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-300"><%= account.full_name %></td>
+                                    <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-300"><%= account.email %></td>
+                                    <td class="px-4 py-4 whitespace-nowrap text-sm text-yellow-400 font-semibold">Rp <%= parseFloat(account.balance).toLocaleString('id-ID') %></td>
+                                    <td class="px-4 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button onclick="openDepositModal(<%= account.user_id %>, '<%= account.full_name %>')" class="text-green-400 hover:text-green-500 mr-4 transition-colors">Setor Tunai</button>
+                                        <button onclick="openWithdrawalModal(<%= account.user_id %>, '<%= account.full_name %>')" class="text-red-400 hover:text-red-500 transition-colors">Tarik Dana</button>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="depositModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden" data-aos="zoom-in">
+        <div class="bg-gray-800 p-6 rounded-2xl shadow-lg w-96 text-white text-center">
+            <h4 class="text-xl font-bold mb-2">Setor Dana ke Akun</h4>
+            <p class="text-gray-300 mb-4">Setor dana ke akun <span id="depositUserName" class="font-bold text-yellow-400"></span>.</p>
+            <input type="number" id="depositAmount" placeholder="Jumlah Setoran" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-green-500 transition-colors mt-1" required>
+            <div class="mt-6 flex justify-center space-x-4">
+                <button id="doDeposit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-full transition-colors">Setor</button>
+                <button id="cancelDeposit" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-full transition-colors">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="withdrawalModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden" data-aos="zoom-in">
+        <div class="bg-gray-800 p-6 rounded-2xl shadow-lg w-96 text-white text-center">
+            <h4 class="text-xl font-bold mb-2">Tarik Dana dari Akun</h4>
+            <p class="text-gray-300 mb-4">Tarik dana dari akun <span id="withdrawalUserName" class="font-bold text-yellow-400"></span>.</p>
+            <input type="number" id="withdrawalAmount" placeholder="Jumlah Penarikan" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-red-500 transition-colors mt-1" required>
+            <div class="mt-6 flex justify-center space-x-4">
+                <button id="doWithdrawal" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full transition-colors">Tarik</button>
+                <button id="cancelWithdrawal" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-full transition-colors">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentWithdrawalUserId = null;
+        let currentDepositUserId = null;
+
+        function openWithdrawalModal(userId, userName) {
+            currentWithdrawalUserId = userId;
+            document.getElementById('withdrawalUserName').textContent = userName;
+            document.getElementById('withdrawalAmount').value = '';
+            document.getElementById('withdrawalModal').classList.remove('hidden');
+        }
+
+        function openDepositModal(userId, userName) {
+            currentDepositUserId = userId;
+            document.getElementById('depositUserName').textContent = userName;
+            document.getElementById('depositAmount').value = '';
+            document.getElementById('depositModal').classList.remove('hidden');
+        }
+
+        document.getElementById('cancelWithdrawal').addEventListener('click', () => {
+            document.getElementById('withdrawalModal').classList.add('hidden');
+        });
+
+        document.getElementById('cancelDeposit').addEventListener('click', () => {
+            document.getElementById('depositModal').classList.add('hidden');
+        });
+
+        document.getElementById('doWithdrawal').addEventListener('click', async () => {
+            const amount = document.getElementById('withdrawalAmount').value;
+            if (!amount || isNaN(amount) || amount <= 0) {
+                Swal.fire('Error!', 'Jumlah penarikan tidak valid.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/bankmini/withdraw/${currentWithdrawalUserId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ amount: parseFloat(amount) }),
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    Swal.fire('Berhasil!', 'Penarikan dana berhasil!', 'success');
+                    window.location.reload();
+                } else {
+                    Swal.fire('Gagal!', 'Penarikan dana gagal: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire('Error!', 'Terjadi kesalahan saat melakukan penarikan dana.', 'error');
+            }
+            document.getElementById('withdrawalModal').classList.add('hidden');
+        });
+
+        document.getElementById('doDeposit').addEventListener('click', async () => {
+            const amount = document.getElementById('depositAmount').value;
+            if (!amount || isNaN(amount) || amount <= 0) {
+                Swal.fire('Error!', 'Jumlah setoran tidak valid.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/bankmini/deposit/${currentDepositUserId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ amount: parseFloat(amount) }),
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    Swal.fire('Berhasil!', 'Setoran dana berhasil!', 'success');
+                    window.location.reload();
+                } else {
+                    Swal.fire('Gagal!', 'Setoran dana gagal: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire('Error!', 'Terjadi kesalahan saat melakukan setoran dana.', 'error');
+            }
+            document.getElementById('depositModal').classList.add('hidden');
+        });
+    </script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            once: false
+        });
+    </script>
+</body>
+</html>
